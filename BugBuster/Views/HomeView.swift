@@ -105,9 +105,10 @@ struct HomeView: View {
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 18) {
+                    bugMascot
                     heroTitle
-                    statsRow
                     startButton
+                    statsRow
                     secondaryButtons
                     footerNote
                 }
@@ -151,6 +152,17 @@ struct HomeView: View {
         }
     }
 
+
+    private var bugMascot: some View {
+        Text("🐛")
+            .font(.system(size: 84))
+            .rotationEffect(.degrees(floatBug ? -7 : 6))
+            .offset(y: floatBug ? -6 : 6)
+            .shadow(color: BBTheme.lime.opacity(0.45), radius: 14)
+            .frame(maxWidth: .infinity)
+            .frame(height: 110)
+            .accessibilityHidden(true)
+    }
 
     private var heroTitle: some View {
         VStack(spacing: 0) {
