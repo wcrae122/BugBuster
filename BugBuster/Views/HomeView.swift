@@ -1,8 +1,8 @@
 import SwiftUI
 
-// MARK: - Design System
 
-/// BugBuster 的共用色票。
+
+
 enum BBTheme {
     static let ink = Color(red: 0.02, green: 0.06, blue: 0.05)
     static let backgroundTop = Color(red: 0.03, green: 0.08, blue: 0.07)
@@ -17,7 +17,6 @@ enum BBTheme {
     static let textSecondary = Color(red: 0.62, green: 0.72, blue: 0.66)
 }
 
-/// 全 App 共用的深綠色漸層背景。
 struct BBBackground: View {
     var body: some View {
         ZStack {
@@ -46,7 +45,6 @@ struct BBBackground: View {
     }
 }
 
-/// 主要行動按鈕：螢光綠到青綠的漸層膠囊。
 struct BBPrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -55,11 +53,7 @@ struct BBPrimaryButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity)
             .frame(height: 60)
             .background(
-                LinearGradient(
-                    colors: [BBTheme.lime, BBTheme.teal],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                ),
+                BBTheme.lime,
                 in: RoundedRectangle(cornerRadius: 22, style: .continuous)
             )
             .overlay(
@@ -72,7 +66,6 @@ struct BBPrimaryButtonStyle: ButtonStyle {
     }
 }
 
-/// 次要行動按鈕：深色底、細邊框。
 struct BBSecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -93,7 +86,6 @@ struct BBSecondaryButtonStyle: ButtonStyle {
     }
 }
 
-// MARK: - HomeView
 
 struct HomeView: View {
     @Environment(GameState.self) private var game
@@ -114,7 +106,6 @@ struct HomeView: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 18) {
                     heroTitle
-                    mascotCard
                     statsRow
                     startButton
                     secondaryButtons
@@ -160,7 +151,6 @@ struct HomeView: View {
         }
     }
 
-    // MARK: Sections
 
     private var heroTitle: some View {
         VStack(spacing: 0) {
@@ -168,82 +158,25 @@ struct HomeView: View {
                 .font(.system(size: 60, weight: .black, design: .rounded))
                 .foregroundStyle(BBTheme.textPrimary)
                 .tracking(2)
+                .frame(maxWidth: .infinity, alignment: .center)
             Text("BUSTER")
                 .font(.system(size: 60, weight: .black, design: .rounded))
                 .foregroundStyle(BBTheme.lime)
                 .tracking(2)
                 .shadow(color: BBTheme.lime.opacity(0.35), radius: 18, y: 4)
-            Text("Bug 殲滅戰")
+                .frame(maxWidth: .infinity, alignment: .center)
+            Text("蟲蟲殲滅戰")
                 .font(.system(size: 18, weight: .bold, design: .rounded))
                 .foregroundStyle(BBTheme.textSecondary)
                 .tracking(5)
                 .padding(.top, 8)
+                .frame(maxWidth: .infinity, alignment: .center)
         }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("BugBuster，Bug 殲滅戰")
         .accessibilityAddTraits(.isHeader)
-    }
-
-    private var mascotCard: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 32, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [BBTheme.surfaceLight, BBTheme.surface],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-
-            // 標靶裝飾
-            Circle()
-                .stroke(BBTheme.lime.opacity(0.07), lineWidth: 20)
-                .frame(width: 164, height: 164)
-                .offset(x: -104, y: floatBug ? -6 : 6)
-            Circle()
-                .stroke(
-                    BBTheme.lime.opacity(0.20),
-                    style: StrokeStyle(lineWidth: 2, dash: [5, 7])
-                )
-                .frame(width: 198, height: 198)
-                .offset(x: -104, y: floatBug ? 4 : -4)
-
-            HStack(spacing: 12) {
-                ZStack {
-                    Circle()
-                        .fill(BBTheme.lime.opacity(0.13))
-                        .frame(width: 106, height: 106)
-                    Text("🐛")
-                        .font(.system(size: 74))
-                        .rotationEffect(.degrees(floatBug ? -7 : 6))
-                        .offset(y: floatBug ? -6 : 6)
-                        .shadow(color: BBTheme.lime.opacity(0.45), radius: 14)
-                }
-                .frame(width: 108, height: 120)
-
-                VStack(alignment: .leading, spacing: 7) {
-                    Text("今天，消滅幾隻？")
-                        .font(.system(size: 21, weight: .heavy, design: .rounded))
-                        .foregroundStyle(BBTheme.textPrimary)
-                        .minimumScaleFactor(0.8)
-                        .lineLimit(1)
-                    Text("敲中就得分，連擊再加倍。\n看到炸彈，千萬別手滑！")
-                        .font(.system(size: 14, weight: .medium, design: .rounded))
-                        .foregroundStyle(BBTheme.textSecondary)
-                        .lineSpacing(4)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(.horizontal, 16)
-        }
-        .frame(maxWidth: .infinity)
-        .frame(height: 178)
-        .overlay(
-            RoundedRectangle(cornerRadius: 32, style: .continuous)
-                .strokeBorder(BBTheme.lime.opacity(0.16), lineWidth: 1)
-        )
-        .shadow(color: Color.black.opacity(0.28), radius: 20, y: 12)
     }
 
     private var statsRow: some View {
@@ -299,7 +232,6 @@ struct HomeView: View {
     }
 }
 
-// MARK: - Supporting Views
 
 private struct HomeStatPill: View {
     let icon: String
@@ -379,7 +311,6 @@ private struct HomeTileButtonStyle: ButtonStyle {
     }
 }
 
-// MARK: - Preview
 
 #Preview("Home") {
     HomeView()
