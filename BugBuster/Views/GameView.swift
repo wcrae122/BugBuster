@@ -47,23 +47,25 @@ struct GameView: View {
             .padding(.top, 10)
             .padding(.bottom, 8)
 
-            if let comboToast {
-                Text(comboToast)
-                    .font(.system(size: 34, weight: .black, design: .rounded))
-                    .foregroundStyle(BBTheme.gold)
-                    .padding(.horizontal, 26)
-                    .padding(.vertical, 12)
-                    .background(.ultraThinMaterial, in: Capsule())
-                    .overlay(
-                        Capsule()
-                            .strokeBorder(BBTheme.gold.opacity(0.65), lineWidth: 1.5)
-                    )
-                    .shadow(color: BBTheme.gold.opacity(0.4), radius: 20)
-                    .offset(y: -34)
-                    .transition(.scale(scale: 0.55).combined(with: .opacity))
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
+            // 連擊倍率提示（「連擊 ×2！」）顯示在右下角，不遮住遊戲板。
+            Text(comboToast ?? "")
+                .font(.system(size: 30, weight: .black, design: .rounded))
+                .foregroundStyle(BBTheme.gold)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 10)
+                .background(.ultraThinMaterial, in: Capsule())
+                .overlay(
+                    Capsule()
+                        .strokeBorder(BBTheme.gold.opacity(0.65), lineWidth: 1.5)
+                )
+                .shadow(color: BBTheme.gold.opacity(0.4), radius: 20)
+                .padding(.trailing, 18)
+                .padding(.bottom, 86)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                .scaleEffect(comboToast == nil ? 0.6 : 1)
+                .opacity(comboToast == nil ? 0 : 1)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
 
             if let announcementText {
                 VStack {
