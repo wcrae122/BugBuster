@@ -45,18 +45,18 @@ final class GameStateTests: XCTestCase {
 
         sut.game.startGame()
 
-        sut.game._setHoleForTesting(index: 0, content: .bug)
-        sut.game.tap(hole: 0)
+        sut.game._setHoleForTesting(index: 6, content: .bug)
+        sut.game.tap(hole: 6)
         XCTAssertEqual(sut.game.score, 10)
 
-        sut.game._setHoleForTesting(index: 1, content: .bomb)
-        sut.game.tap(hole: 1)
+        sut.game._setHoleForTesting(index: 7, content: .bomb)
+        sut.game.tap(hole: 7)
         XCTAssertEqual(sut.game.score, 0)
         XCTAssertEqual(sut.game.lastGain, -GameConfig.bombPenalty)
 
         // 分數已經是 0 時再點一顆炸彈，仍然維持 0。
-        sut.game._setHoleForTesting(index: 2, content: .bomb)
-        sut.game.tap(hole: 2)
+        sut.game._setHoleForTesting(index: 8, content: .bomb)
+        sut.game.tap(hole: 8)
         XCTAssertEqual(sut.game.score, 0)
         XCTAssertGreaterThanOrEqual(sut.game.score, 0)
     }
@@ -67,22 +67,22 @@ final class GameStateTests: XCTestCase {
 
         sut.game.startGame()
 
-        for index in 0..<2 {
+        for index in [6, 7] {
             sut.game._setHoleForTesting(index: index, content: .bug)
             sut.game.tap(hole: index)
         }
         XCTAssertEqual(sut.game.combo, 2)
         XCTAssertEqual(sut.game.score, 20)
 
-        sut.game._setHoleForTesting(index: 4, content: .bomb)
-        sut.game.tap(hole: 4)
+        sut.game._setHoleForTesting(index: 11, content: .bomb)
+        sut.game.tap(hole: 11)
 
         XCTAssertEqual(sut.game.combo, 0)
         XCTAssertEqual(sut.game.multiplier, 1)
         XCTAssertEqual(sut.game.score, 0)
         XCTAssertEqual(sut.game.lastGain, -30)
-        XCTAssertEqual(sut.game.holes[4].content, .empty)
-        XCTAssertNil(sut.game.holes[4].expireAt)
+        XCTAssertEqual(sut.game.holes[11].content, .empty)
+        XCTAssertNil(sut.game.holes[11].expireAt)
     }
 
     func testHitAndGoldenScoresApplyCurrentComboMultiplier() {
@@ -92,7 +92,7 @@ final class GameStateTests: XCTestCase {
         sut.game.startGame()
 
         // 前三隻：連擊 0、1、2，倍率仍是 ×1，各得 10 分。
-        for index in 0..<3 {
+        for index in [6, 7, 8] {
             sut.game._setHoleForTesting(index: index, content: .bug)
             sut.game.tap(hole: index)
         }
@@ -101,12 +101,12 @@ final class GameStateTests: XCTestCase {
         XCTAssertEqual(sut.game.multiplier, 2)
 
         // 第四隻是金色 Bug：50 × 2 = 100 分。
-        sut.game._setHoleForTesting(index: 5, content: .goldenBug)
-        sut.game.tap(hole: 5)
+        sut.game._setHoleForTesting(index: 12, content: .goldenBug)
+        sut.game.tap(hole: 12)
         XCTAssertEqual(sut.game.lastGain, 100)
         XCTAssertEqual(sut.game.score, 130)
         XCTAssertEqual(sut.game.combo, 4)
-        XCTAssertEqual(sut.game.holes[5].content, .empty)
+        XCTAssertEqual(sut.game.holes[12].content, .empty)
     }
 
     func testExpiredBugResetsComboButExpiredBombDoesNotPenalize() {
@@ -115,35 +115,181 @@ final class GameStateTests: XCTestCase {
 
         sut.game.startGame()
 
-        sut.game._setHoleForTesting(index: 0, content: .bug)
-        sut.game.tap(hole: 0)
+        sut.game._setHoleForTesting(index: 6, content: .bug)
+        sut.game.tap(hole: 6)
         XCTAssertEqual(sut.game.combo, 1)
         XCTAssertEqual(sut.game.score, 10)
 
         // Bug 過期：洞口清空、連擊歸零、分數不變。
-        sut.game._setHoleForTesting(index: 1, content: .bug, expireAt: Date().addingTimeInterval(-1))
+        sut.game._setHoleForTesting(index: 7, content: .bug, expireAt: Date().addingTimeInterval(-1))
         sut.game._expireHolesForTesting()
-        XCTAssertEqual(sut.game.holes[1].content, .empty)
+        XCTAssertEqual(sut.game.holes[7].content, .empty)
         XCTAssertEqual(sut.game.combo, 0)
         XCTAssertEqual(sut.game.score, 10)
 
         // 重新累積連擊後，炸彈過期不扣分、也不歸零連擊。
-        sut.game._setHoleForTesting(index: 2, content: .bug)
-        sut.game.tap(hole: 2)
+        sut.game._setHoleForTesting(index: 8, content: .bug)
+        sut.game.tap(hole: 8)
         XCTAssertEqual(sut.game.combo, 1)
         XCTAssertEqual(sut.game.score, 20)
 
-        sut.game._setHoleForTesting(index: 3, content: .bomb, expireAt: Date().addingTimeInterval(-1))
+        sut.game._setHoleForTesting(index: 11, content: .bomb, expireAt: Date().addingTimeInterval(-1))
         sut.game._expireHolesForTesting()
-        XCTAssertEqual(sut.game.holes[3].content, .empty)
+        XCTAssertEqual(sut.game.holes[11].content, .empty)
         XCTAssertEqual(sut.game.combo, 1)
         XCTAssertEqual(sut.game.score, 20)
 
         // 金色 Bug 過期同樣會歸零連擊。
-        sut.game._setHoleForTesting(index: 4, content: .goldenBug, expireAt: Date().addingTimeInterval(-1))
+        sut.game._setHoleForTesting(index: 12, content: .goldenBug, expireAt: Date().addingTimeInterval(-1))
         sut.game._expireHolesForTesting()
         XCTAssertEqual(sut.game.combo, 0)
         XCTAssertEqual(sut.game.score, 20)
+    }
+
+    func testComboAndMultiplierHaveNoUpperLimit() {
+        let sut = makeSUT()
+        defer { cleanUp(game: sut.game, defaults: sut.defaults, suiteName: sut.suiteName) }
+
+        sut.game.startGame()
+
+        // 連續命中 12 隻 Bug：連擊 0...11 對應的倍率為 1,1,1, 2,2,2, 3,3,3, 4,4,4。
+        let expectedScore = (1 + 1 + 1 + 2 + 2 + 2 + 3 + 3 + 3 + 4 + 4 + 4) * GameConfig.bugPoints
+        for _ in 0..<12 {
+            sut.game._setHoleForTesting(index: 6, content: .bug)
+            sut.game.tap(hole: 6)
+        }
+
+        XCTAssertEqual(sut.game.combo, 12)
+        XCTAssertEqual(sut.game.multiplier, 5)
+        XCTAssertEqual(sut.game.score, expectedScore)
+
+        // 第 13 隻套用 ×5：10 × 5 = 50。
+        sut.game._setHoleForTesting(index: 6, content: .bug)
+        sut.game.tap(hole: 6)
+        XCTAssertEqual(sut.game.combo, 13)
+        XCTAssertEqual(sut.game.multiplier, 5)
+        XCTAssertEqual(sut.game.lastGain, 50)
+        XCTAssertEqual(sut.game.score, expectedScore + 50)
+    }
+
+    // MARK: - Extra holes & items
+
+    func testExtraHoleUnlocksAndBroomSweepsItWithoutResettingCombo() {
+        let sut = makeSUT()
+        defer { cleanUp(game: sut.game, defaults: sut.defaults, suiteName: sut.suiteName) }
+
+        sut.game.startGame()
+        XCTAssertEqual(sut.game.unlockedHoleCount, 9)
+        XCTAssertEqual(sut.game.addedHoleCount, 0)
+        XCTAssertEqual(sut.game.holes.filter { !$0.isUnlocked }.count, 16)
+        XCTAssertEqual(sut.game.unlockedHoleCount, GameConfig.initialHoleCount)
+        XCTAssertEqual(sut.game.holes.first(where: { $0.id == 12 })?.isUnlocked, true)
+        XCTAssertEqual(sut.game.holes.first(where: { $0.id == 0 })?.isUnlocked, false)
+
+        // 解鎖一個新增位置：只會多一個，且一定是原本鎖著的預留格。
+        guard let extraIndex = sut.game._addExtraHoleForTesting() else {
+            return XCTFail("應該要能解鎖一個新增洞口")
+        }
+        XCTAssertFalse(GameConfig.initialUnlockedIndices.contains(extraIndex))
+        XCTAssertTrue(sut.game.holes[extraIndex].isUnlocked)
+        XCTAssertEqual(sut.game.unlockedHoleCount, 10)
+        XCTAssertEqual(sut.game.addedHoleCount, 1)
+        XCTAssertEqual(sut.game.announcement?.kind, .newHole)
+
+        // 在新增洞口打中一隻 Bug，建立連擊。
+        sut.game._setHoleForTesting(index: extraIndex, content: .bug)
+        sut.game.tap(hole: extraIndex)
+        XCTAssertEqual(sut.game.combo, 1)
+        XCTAssertEqual(sut.game.score, 10)
+
+        // 在一般洞口撿到除蟲掃帚：新增洞口全部關閉，連擊與分數不受影響。
+        sut.game._setHoleForTesting(index: 6, content: .item, item: .broom)
+        sut.game.tap(hole: 6)
+
+        XCTAssertEqual(sut.game.unlockedHoleCount, 9)
+        XCTAssertEqual(sut.game.addedHoleCount, 0)
+        XCTAssertTrue(sut.game.holes.allSatisfy { hole in
+            !hole.isUnlocked ? (hole.content == .empty && hole.expireAt == nil && hole.item == nil) : true
+        })
+        XCTAssertEqual(sut.game.combo, 1)
+        XCTAssertEqual(sut.game.score, 10)
+        XCTAssertEqual(sut.game.lastHit?.kind, .item)
+        XCTAssertEqual(sut.game.announcement?.kind, .item)
+        XCTAssertEqual(sut.game.announcement?.text, "🧹 清除 1 個新增洞口！")
+    }
+
+    func testDroppedBroomSpawnsInEmptyHoleAndExpiresWithoutPenalty() {
+        let sut = makeSUT()
+        defer { cleanUp(game: sut.game, defaults: sut.defaults, suiteName: sut.suiteName) }
+
+        sut.game.startGame()
+        _ = sut.game._addExtraHoleForTesting()
+
+        // 清空所有洞口，保留新增洞口，確保掃帚一定有位置可掉。
+        for index in 0..<GameConfig.totalSlots where sut.game.holes[index].isUnlocked {
+            sut.game._setHoleForTesting(index: index, content: .empty)
+        }
+
+        sut.game._setHoleForTesting(index: 6, content: .bug)
+        sut.game.tap(hole: 6)
+        XCTAssertEqual(sut.game.combo, 1)
+
+        // 先清掉剛剛命中時可能隨機掉落的掃帚，讓下面只驗證一個道具。
+        for index in 0..<GameConfig.totalSlots where sut.game.holes[index].content == .item {
+            sut.game._setHoleForTesting(index: index, content: .empty)
+        }
+
+        sut.game._spawnItemForTesting()
+        let itemHoles = sut.game.holes.filter { $0.content == .item }
+        XCTAssertEqual(itemHoles.count, 1)
+        XCTAssertEqual(itemHoles.first?.item, .broom)
+        XCTAssertNotNil(itemHoles.first?.expireAt)
+
+        // 讓掃帚過期：只是消失，不扣分、不歸零連擊。
+        sut.game._setHoleForTesting(
+            index: itemHoles[0].id,
+            content: .item,
+            expireAt: Date().addingTimeInterval(-1),
+            item: .broom
+        )
+        sut.game._expireHolesForTesting()
+
+        XCTAssertEqual(sut.game.holes[itemHoles[0].id].content, .empty)
+        XCTAssertNil(sut.game.holes[itemHoles[0].id].item)
+        XCTAssertEqual(sut.game.combo, 1)
+        XCTAssertEqual(sut.game.score, 10)
+        XCTAssertEqual(sut.game.addedHoleCount, 1)
+    }
+
+    func testNewExtraHoleAppearsThroughGameLoop() async throws {
+        let sut = makeSUT(duration: 30)
+        defer { cleanUp(game: sut.game, defaults: sut.defaults, suiteName: sut.suiteName) }
+
+        sut.game.startGame()
+        sut.game._setNextExtraHoleDelayForTesting(0.15)
+
+        // 等待約 0.55 秒，讓 tick 累計超過 0.15 秒並解鎖一個新位置。
+        try await Task.sleep(nanoseconds: 550_000_000)
+
+        XCTAssertEqual(sut.game.addedHoleCount, 1)
+        XCTAssertEqual(sut.game.unlockedHoleCount, 10)
+        XCTAssertTrue(sut.game.holes.contains { !GameConfig.initialUnlockedIndices.contains($0.id) && $0.isUnlocked })
+    }
+
+    func testTappingLockedSlotDoesNothing() {
+        let sut = makeSUT()
+        defer { cleanUp(game: sut.game, defaults: sut.defaults, suiteName: sut.suiteName) }
+
+        sut.game.startGame()
+        guard let lockedIndex = sut.game.holes.first(where: { !$0.isUnlocked })?.id else {
+            return XCTFail("初始應有 16 個未解鎖位置")
+        }
+
+        sut.game.tap(hole: lockedIndex)
+        XCTAssertEqual(sut.game.score, 0)
+        XCTAssertEqual(sut.game.combo, 0)
+        XCTAssertNil(sut.game.lastHit)
+        XCTAssertFalse(sut.game.holes[lockedIndex].isUnlocked)
     }
 
     func testTappingEmptyHoleDoesNothing() {
@@ -151,11 +297,11 @@ final class GameStateTests: XCTestCase {
         defer { cleanUp(game: sut.game, defaults: sut.defaults, suiteName: sut.suiteName) }
 
         sut.game.startGame()
-        for index in 0..<GameConfig.gridSize {
+        for index in 0..<GameConfig.totalSlots {
             sut.game._setHoleForTesting(index: index, content: .empty)
         }
 
-        sut.game.tap(hole: 0)
+        sut.game.tap(hole: 6)
         XCTAssertEqual(sut.game.score, 0)
         XCTAssertEqual(sut.game.combo, 0)
         XCTAssertEqual(sut.game.lastGain, 0)
@@ -200,8 +346,8 @@ final class GameStateTests: XCTestCase {
         defer { cleanUp(game: sut.game, defaults: sut.defaults, suiteName: sut.suiteName) }
 
         sut.game.startGame()
-        sut.game._setHoleForTesting(index: 0, content: .bug)
-        sut.game.tap(hole: 0)
+        sut.game._setHoleForTesting(index: 6, content: .bug)
+        sut.game.tap(hole: 6)
         XCTAssertEqual(sut.game.score, 10)
 
         sut.game._finishForTesting()
@@ -233,23 +379,23 @@ final class GameStateTests: XCTestCase {
 
         // 第一局：10 分，破紀錄（之前最高 0 分）。
         sut.game.startGame()
-        sut.game._setHoleForTesting(index: 0, content: .bug)
-        sut.game.tap(hole: 0)
+        sut.game._setHoleForTesting(index: 6, content: .bug)
+        sut.game.tap(hole: 6)
         sut.game._finishForTesting()
         XCTAssertTrue(sut.game.isNewRecord)
 
         // 第二局：50 分，再破紀錄。
         sut.game.replay()
-        sut.game._setHoleForTesting(index: 0, content: .goldenBug)
-        sut.game.tap(hole: 0)
+        sut.game._setHoleForTesting(index: 6, content: .goldenBug)
+        sut.game.tap(hole: 6)
         sut.game._finishForTesting()
         XCTAssertTrue(sut.game.isNewRecord)
         XCTAssertEqual(sut.scores.best, 50)
 
         // 第三局：只拿 10 分，沒有破紀錄。
         sut.game.replay()
-        sut.game._setHoleForTesting(index: 0, content: .bug)
-        sut.game.tap(hole: 0)
+        sut.game._setHoleForTesting(index: 6, content: .bug)
+        sut.game.tap(hole: 6)
         sut.game._finishForTesting()
         XCTAssertFalse(sut.game.isNewRecord)
         XCTAssertEqual(sut.scores.best, 50)

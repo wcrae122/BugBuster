@@ -236,7 +236,7 @@ struct HomeView: View {
         HStack(alignment: .top, spacing: 6) {
             Image(systemName: "bolt.fill")
                 .foregroundStyle(BBTheme.lime)
-            Text("連續命中 3 次 → ×2，6 次 → ×3（上限）")
+            Text("每 3 次正確命中 +1 倍・連擊無上限")
                 .multilineTextAlignment(.center)
         }
         .font(.system(size: 12, weight: .semibold, design: .rounded))

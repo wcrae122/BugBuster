@@ -11,6 +11,14 @@ struct GameView: View {
     @State private var comboToastToken = 0
     @State private var comboToastTask: Task<Void, Never>?
 
+    @State private var announcementText: String?
+    @State private var announcementKind: GameAnnouncement.Kind = .newHole
+    @State private var announcementToken = 0
+    @State private var announcementTask: Task<Void, Never>?
+
+    @State private var boardShake: CGFloat = 0
+    @State private var shakeToken = 0
+
     var body: some View {
         @Bindable var game = game
 
@@ -23,6 +31,8 @@ struct GameView: View {
                 Spacer(minLength: 6)
 
                 GameBoardView()
+                    .offset(x: boardShake)
+                    .rotationEffect(.degrees(Double(boardShake) * 0.12))
 
                 Spacer(minLength: 6)
 
@@ -50,6 +60,27 @@ struct GameView: View {
                     .accessibilityHidden(true)
             }
 
+            if let announcementText {
+                VStack {
+                    Text(announcementText)
+                        .font(.system(size: 16, weight: .heavy, design: .rounded))
+                        .foregroundStyle(announcementColor)
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 10)
+                        .background(.ultraThinMaterial, in: Capsule())
+                        .overlay(
+                            Capsule()
+                                .strokeBorder(announcementColor.opacity(0.6), lineWidth: 1.2)
+                        )
+                        .shadow(color: announcementColor.opacity(0.35), radius: 16, y: 6)
+                    Spacer()
+                }
+                .padding(.top, 98)
+                .transition(.move(edge: .top).combined(with: .opacity))
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+
             if game.phase == .paused {
                 PauseOverlayView()
                     .transition(.opacity.combined(with: .scale(scale: 0.96)))
@@ -74,37 +105,67 @@ struct GameView: View {
                 showComboToast(multiplier: newValue)
             }
         }
+        .onChange(of: game.announcement) { _, newValue in
+            if let newValue {
+                showAnnouncement(newValue)
+            }
+        }
+        .onChange(of: game.lastHit?.id) { _, _ in
+            if game.lastHit?.kind == .bomb {
+                shakeBoard()
+            }
+        }
         .onChange(of: game.phase) { _, newPhase in
             if newPhase == .gameOver {
                 comboToastTask?.cancel()
                 comboToast = nil
+                announcementTask?.cancel()
+                announcementText = nil
             }
         }
         .onChange(of: scenePhase) { _, newPhase in
-            // 切到背景或控制中心時自動暫停，避免倒數在玩家看不到時繼續跑。
             if newPhase != .active, game.phase == .playing {
                 game.pause()
             }
         }
         .onDisappear {
             comboToastTask?.cancel()
+            announcementTask?.cancel()
         }
     }
 
     // MARK: - Sections
 
     private var ruleLegend: some View {
-        HStack(spacing: 14) {
-            legendItem(emoji: "🐛", text: "+10")
-            legendItem(emoji: "🌟", text: "+50")
-            legendItem(emoji: "💣", text: "−30")
+        VStack(spacing: 6) {
+            HStack(spacing: 16) {
+                legendItem(emoji: "🐛", text: "+10")
+                legendItem(emoji: "🌟", text: "+50")
+                legendItem(emoji: "💣", text: "−30")
+            }
+
+            HStack(spacing: 5) {
+                Text("🧹")
+                    .font(.system(size: 13))
+                Text("打倒蟲蟲有機率掉落掃帚，點擊可清除新增洞口")
+                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .foregroundStyle(BBTheme.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .background(Color.white.opacity(0.05), in: Capsule())
-        .overlay(Capsule().strokeBorder(Color.white.opacity(0.07), lineWidth: 1))
+        .background(
+            Color.white.opacity(0.05),
+            in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.07), lineWidth: 1)
+        )
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("基本分：Bug 加 10 分，金色 Bug 加 50 分，炸彈扣 30 分")
+        .accessibilityLabel("基本分：Bug 加 10 分，金色 Bug 加 50 分，炸彈扣 30 分。打倒蟲蟲有機率掉落除蟲掃帚，點擊可清除所有新增洞口。")
     }
 
     private func legendItem(emoji: String, text: String) -> some View {
@@ -136,6 +197,53 @@ struct GameView: View {
             }
         }
     }
+
+    // MARK: - Board announcement
+
+    private var announcementColor: Color {
+        announcementKind == .newHole ? BBTheme.lime : BBTheme.teal
+    }
+
+    private func showAnnouncement(_ announcement: GameAnnouncement) {
+        announcementTask?.cancel()
+        announcementToken += 1
+        let token = announcementToken
+        announcementKind = announcement.kind
+
+        withAnimation(.spring(response: 0.36, dampingFraction: 0.68)) {
+            announcementText = announcement.text
+        }
+
+        announcementTask = Task {
+            try? await Task.sleep(nanoseconds: 1_350_000_000)
+            guard !Task.isCancelled, token == announcementToken else { return }
+            withAnimation(.easeOut(duration: 0.25)) {
+                announcementText = nil
+            }
+        }
+    }
+
+    // MARK: - Board shake
+
+    private func shakeBoard() {
+        shakeToken += 1
+        let token = shakeToken
+
+        Task {
+            let offsets: [CGFloat] = [9, -7, 5, -3, 0]
+            let sleeps: [UInt64] = [45_000_000, 50_000_000, 55_000_000, 60_000_000]
+
+            for (index, offset) in offsets.enumerated() {
+                guard token == shakeToken else { return }
+                withAnimation(.linear(duration: 0.055)) {
+                    boardShake = offset
+                }
+                if index < sleeps.count {
+                    try? await Task.sleep(nanoseconds: sleeps[index])
+                }
+            }
+        }
+    }
 }
 
 // MARK: - Pause Overlay
@@ -161,12 +269,6 @@ private struct PauseOverlayView: View {
                 Text("遊戲暫停")
                     .font(.system(size: 28, weight: .heavy, design: .rounded))
                     .foregroundStyle(BBTheme.textPrimary)
-
-                Text("倒數與洞口計時都已凍結，\n喘口氣再繼續。")
-                    .font(.system(size: 15, weight: .medium, design: .rounded))
-                    .foregroundStyle(BBTheme.textSecondary)
-                    .multilineTextAlignment(.center)
-                    .lineSpacing(4)
 
                 VStack(spacing: 10) {
                     Button {
