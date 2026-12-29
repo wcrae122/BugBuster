@@ -30,6 +30,7 @@ xcodegen generate --spec project.yml
 - 點錯炸彈，或 Bug / 金色 Bug 過期未點，連擊歸零。
 - 難度隨時間線性提高：生成間隔 0.9s → 0.4s；停留時間 1.4s → 0.6s（金色再 ×0.7）。
 - 命中特效：一般 Bug 濺出綠色汁液、金色 Bug 星星爆炸、炸彈火焰爆炸與畫面震動、掃帚為青色閃光。
+- 視覺：標題頁使用 FreeSVG（CC0）的花園場景與毛毛蟲插圖，遊戲頁以花園插圖作為背景，維持文字與洞口的高對比。
 
 ## 架構
 
@@ -60,7 +61,7 @@ xcodebuild test -scheme BugBuster -destination 'platform=iOS Simulator,name=iPho
 
 ## 素材與授權
 
-見 [CREDITS.md](CREDITS.md)。音效與背景音樂皆為 CC0 授權。
+見 [CREDITS.md](CREDITS.md)。音效、背景音樂與花園插圖皆為 CC0 授權。
 
 ## 授權
 

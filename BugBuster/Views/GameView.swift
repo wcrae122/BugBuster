@@ -23,7 +23,12 @@ struct GameView: View {
         @Bindable var game = game
 
         ZStack {
-            BBBackground()
+            GardenBackdrop(
+                imageName: "GardenScene",
+                imageOpacity: 0.46,
+                scrimTop: 0.64,
+                scrimBottom: 0.86
+            )
 
             VStack(spacing: 10) {
                 HUDView()
