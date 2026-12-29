@@ -20,10 +20,15 @@ struct BugBusterApp: App {
                     AudioService.shared.configureSession()
 
                     #if DEBUG
-                    // 僅供開發截圖／除錯：以環境變數 BUGBUSTER_AUTOSTART=1 直接開始一局。
-                    if ProcessInfo.processInfo.environment["BUGBUSTER_AUTOSTART"] == "1" {
+                    // 僅供開發截圖／除錯：
+                    // BUGBUSTER_AUTOSTART=1 直接開始一局；BUGBUSTER_SHOWCASE=1 顯示有連擊與道具的展示狀態。
+                    let environment = ProcessInfo.processInfo.environment
+                    if environment["BUGBUSTER_AUTOSTART"] == "1" {
                         settings.hasSeenTutorial = true
                         game.startGame()
+                    } else if environment["BUGBUSTER_SHOWCASE"] == "1" {
+                        settings.hasSeenTutorial = true
+                        game._loadPreviewState(score: 180, combo: 4, timeLeft: 42, isPlaying: true)
                     }
                     #endif
                 }

@@ -270,9 +270,9 @@ final class GameState {
     private func collectItem(_ item: ItemType) {
         switch item {
         case .broom:
-            let removed = removeAddedHoles()
+            let removedIndex = removeRandomAddedHole()
             announcement = GameAnnouncement(
-                text: removed > 0 ? "🧹 清除 \(removed) 個新增洞口！" : "🧹 掃除完成！",
+                text: removedIndex == nil ? "🧹 沒有可清除的新增洞口" : "🧹 清除 1 個新增洞口！",
                 kind: .item
             )
         }
@@ -301,23 +301,18 @@ final class GameState {
         return index
     }
 
-    /// 除蟲掃帚：把 16 個新增位置全部關閉並清空內容。
+    /// 除蟲掃帚：從目前仍開啟的新增位置中隨機挑 1 個，將其關閉並清空內容。
     /// 被掃掉的 Bug、炸彈與道具都不計分、不扣分、也不影響連擊。
     @discardableResult
-    private func removeAddedHoles() -> Int {
-        var removed = 0
+    private func removeRandomAddedHole() -> Int? {
+        let activeExtraIndices = GameConfig.extraSlotIndices.filter { holes[$0].isUnlocked }
+        guard let index = activeExtraIndices.randomElement() else { return nil }
 
-        for index in GameConfig.extraSlotIndices {
-            if holes[index].isUnlocked {
-                removed += 1
-            }
-            holes[index].isUnlocked = false
-            holes[index].content = .empty
-            holes[index].expireAt = nil
-            holes[index].item = nil
-        }
-
-        return removed
+        holes[index].isUnlocked = false
+        holes[index].content = .empty
+        holes[index].expireAt = nil
+        holes[index].item = nil
+        return index
     }
 
     // MARK: - Game loop

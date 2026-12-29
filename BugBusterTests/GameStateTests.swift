@@ -174,7 +174,7 @@ final class GameStateTests: XCTestCase {
 
     // MARK: - Extra holes & items
 
-    func testExtraHoleUnlocksAndBroomSweepsItWithoutResettingCombo() {
+    func testExtraHoleUnlocksAndBroomClearsOneRandomAddedHoleWithoutResettingCombo() {
         let sut = makeSUT()
         defer { cleanUp(game: sut.game, defaults: sut.defaults, suiteName: sut.suiteName) }
 
@@ -186,23 +186,48 @@ final class GameStateTests: XCTestCase {
         XCTAssertEqual(sut.game.holes.first(where: { $0.id == 12 })?.isUnlocked, true)
         XCTAssertEqual(sut.game.holes.first(where: { $0.id == 0 })?.isUnlocked, false)
 
-        // 解鎖一個新增位置：只會多一個，且一定是原本鎖著的預留格。
-        guard let extraIndex = sut.game._addExtraHoleForTesting() else {
-            return XCTFail("應該要能解鎖一個新增洞口")
+        // 解鎖兩個新增位置：每次都只多一個，且一定是原本鎖著的預留格。
+        guard let firstExtra = sut.game._addExtraHoleForTesting(),
+              let secondExtra = sut.game._addExtraHoleForTesting() else {
+            return XCTFail("應該要能解鎖新增洞口")
         }
-        XCTAssertFalse(GameConfig.initialUnlockedIndices.contains(extraIndex))
-        XCTAssertTrue(sut.game.holes[extraIndex].isUnlocked)
-        XCTAssertEqual(sut.game.unlockedHoleCount, 10)
-        XCTAssertEqual(sut.game.addedHoleCount, 1)
+        XCTAssertNotEqual(firstExtra, secondExtra)
+        XCTAssertFalse(GameConfig.initialUnlockedIndices.contains(firstExtra))
+        XCTAssertFalse(GameConfig.initialUnlockedIndices.contains(secondExtra))
+        XCTAssertEqual(sut.game.unlockedHoleCount, 11)
+        XCTAssertEqual(sut.game.addedHoleCount, 2)
         XCTAssertEqual(sut.game.announcement?.kind, .newHole)
 
         // 在新增洞口打中一隻 Bug，建立連擊。
-        sut.game._setHoleForTesting(index: extraIndex, content: .bug)
-        sut.game.tap(hole: extraIndex)
+        sut.game._setHoleForTesting(index: firstExtra, content: .bug)
+        sut.game.tap(hole: firstExtra)
         XCTAssertEqual(sut.game.combo, 1)
         XCTAssertEqual(sut.game.score, 10)
 
-        // 在一般洞口撿到除蟲掃帚：新增洞口全部關閉，連擊與分數不受影響。
+        // 撿到第一把除蟲掃帚：只隨機清除 1 個新增洞口，另一個保留。
+        sut.game._setHoleForTesting(index: 6, content: .item, item: .broom)
+        sut.game.tap(hole: 6)
+
+        XCTAssertEqual(sut.game.unlockedHoleCount, 10)
+        XCTAssertEqual(sut.game.addedHoleCount, 1)
+        let remainingExtras = sut.game.holes.filter { !GameConfig.initialUnlockedIndices.contains($0.id) && $0.isUnlocked }
+        XCTAssertEqual(remainingExtras.count, 1)
+        XCTAssertTrue([firstExtra, secondExtra].contains(remainingExtras[0].id))
+
+        guard let clearedIndex = [firstExtra, secondExtra].first(where: { !sut.game.holes[$0].isUnlocked }) else {
+            return XCTFail("應該要有一個新增洞口被掃帚清除")
+        }
+        XCTAssertEqual(sut.game.holes[clearedIndex].content, .empty)
+        XCTAssertNil(sut.game.holes[clearedIndex].expireAt)
+        XCTAssertNil(sut.game.holes[clearedIndex].item)
+
+        XCTAssertEqual(sut.game.combo, 1)
+        XCTAssertEqual(sut.game.score, 10)
+        XCTAssertEqual(sut.game.lastHit?.kind, .item)
+        XCTAssertEqual(sut.game.announcement?.kind, .item)
+        XCTAssertEqual(sut.game.announcement?.text, "🧹 清除 1 個新增洞口！")
+
+        // 第二把掃帚再清除剩下的那一個，最後回到 3×3。
         sut.game._setHoleForTesting(index: 6, content: .item, item: .broom)
         sut.game.tap(hole: 6)
 
@@ -213,9 +238,6 @@ final class GameStateTests: XCTestCase {
         })
         XCTAssertEqual(sut.game.combo, 1)
         XCTAssertEqual(sut.game.score, 10)
-        XCTAssertEqual(sut.game.lastHit?.kind, .item)
-        XCTAssertEqual(sut.game.announcement?.kind, .item)
-        XCTAssertEqual(sut.game.announcement?.text, "🧹 清除 1 個新增洞口！")
     }
 
     func testDroppedBroomSpawnsInEmptyHoleAndExpiresWithoutPenalty() {

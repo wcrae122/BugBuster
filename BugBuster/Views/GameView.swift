@@ -178,7 +178,7 @@ struct GameView: View {
                 .strokeBorder(Color.white.opacity(0.07), lineWidth: 1)
         )
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("基本分：Bug 加 10 分，金色 Bug 加 50 分，炸彈扣 30 分。打倒蟲蟲有機率掉落除蟲掃帚，點擊可清除所有新增洞口。")
+        .accessibilityLabel("基本分：Bug 加 10 分，金色 Bug 加 50 分，炸彈扣 30 分。打倒蟲蟲有機率掉落除蟲掃帚，點擊可隨機清除 1 個新增洞口。")
     }
 
     private func legendItem(emoji: String, text: String) -> some View {

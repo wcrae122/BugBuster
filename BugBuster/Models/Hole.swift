@@ -11,7 +11,7 @@ enum HoleContent: Equatable {
 
 /// 打倒 Bug 後有機率掉落的道具。
 enum ItemType: String, Equatable, CaseIterable {
-    /// 除蟲掃帚：清除所有「新增」的洞口，讓版面回到 3×3。
+    /// 除蟲掃帚：隨機清除 1 個「新增」的洞口。
     case broom
 
     var emoji: String {
@@ -31,7 +31,7 @@ enum ItemType: String, Equatable, CaseIterable {
     var detail: String {
         switch self {
         case .broom:
-            return "清除所有新增洞口"
+            return "隨機清除 1 個新增洞口"
         }
     }
 }
