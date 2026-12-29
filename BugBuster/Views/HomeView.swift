@@ -144,7 +144,7 @@ struct HomeView: View {
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 16) {
-                    gardenHero
+                    bugMascot
                     heroTitle
                     startButton
                     statsRow
@@ -192,57 +192,16 @@ struct HomeView: View {
     }
 
 
-    /// 標題頁主視覺：FreeSVG（CC0）的花園場景插圖 + 可愛毛毛蟲。
-    private var gardenHero: some View {
-        ZStack(alignment: .bottomTrailing) {
-            GeometryReader { proxy in
-                Image("GardenScene")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: proxy.size.width, height: proxy.size.height + 70)
-                    .offset(y: -46)
-            }
-
-            LinearGradient(
-                colors: [.clear, BBTheme.ink.opacity(0.62)],
-                startPoint: .center,
-                endPoint: .bottom
-            )
-
-            VStack {
-                HStack {
-                    Text("🌷 花園殲滅行動")
-                        .font(.system(size: 11, weight: .heavy, design: .rounded))
-                        .foregroundStyle(BBTheme.ink)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(BBTheme.lime.opacity(0.95), in: Capsule())
-                    Spacer()
-                }
-                Spacer()
-            }
-            .padding(13)
-
-            Image("CuteCaterpillar")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 132)
-                .rotationEffect(.degrees(floatBug ? -4 : 3))
-                .offset(y: floatBug ? -2 : 4)
-                .padding(.trailing, 12)
-                .padding(.bottom, 8)
-                .shadow(color: Color.black.opacity(0.35), radius: 8, y: 4)
-        }
-        .frame(maxWidth: .infinity)
-        .frame(height: 190)
-        .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 30, style: .continuous)
-                .strokeBorder(BBTheme.lime.opacity(0.28), lineWidth: 1.5)
-        )
-        .shadow(color: Color.black.opacity(0.32), radius: 20, y: 12)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("花園插圖：蜜蜂、蝸牛與花朵，還有一隻可愛的毛毛蟲")
+    /// 標題頁的蟲蟲 emoji：上下浮動並輕輕左右擺動。
+    private var bugMascot: some View {
+        Text("🐛")
+            .font(.system(size: 84))
+            .rotationEffect(.degrees(floatBug ? -7 : 6))
+            .offset(y: floatBug ? -6 : 6)
+            .shadow(color: BBTheme.lime.opacity(0.45), radius: 14)
+            .frame(maxWidth: .infinity)
+            .frame(height: 110)
+            .accessibilityHidden(true)
     }
 
     private var heroTitle: some View {

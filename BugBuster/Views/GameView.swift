@@ -86,6 +86,14 @@ struct GameView: View {
                 .accessibilityHidden(true)
             }
 
+            // 左下角連擊圖示：顯示目前連擊次數與倍率。
+            ComboBadgeView()
+                .padding(.leading, 18)
+                .padding(.bottom, 86)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                .allowsHitTesting(false)
+                .zIndex(1)
+
             if game.phase == .paused {
                 PauseOverlayView()
                     .transition(.opacity.combined(with: .scale(scale: 0.96)))
@@ -246,6 +254,96 @@ struct GameView: View {
                 if index < sleeps.count {
                     try? await Task.sleep(nanoseconds: sleeps[index])
                 }
+            }
+        }
+    }
+}
+
+// MARK: - Combo Badge
+
+/// 左下角的連擊圖示：火焰 icon + 連擊次數 + 目前倍率。
+private struct ComboBadgeView: View {
+    @Environment(GameState.self) private var game
+
+    @State private var scale: CGFloat = 1
+    @State private var pulseToken = 0
+
+    private var isActive: Bool { game.combo > 0 }
+
+    private var tint: Color {
+        switch game.multiplier {
+        case 3...:
+            return BBTheme.gold
+        case 2:
+            return BBTheme.teal
+        default:
+            return BBTheme.lime
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ZStack {
+                Circle()
+                    .fill((isActive ? BBTheme.gold : BBTheme.textSecondary).opacity(isActive ? 0.2 : 0.08))
+                    .frame(width: 34, height: 34)
+                Image(systemName: "flame.fill")
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(isActive ? BBTheme.gold : BBTheme.textSecondary)
+            }
+
+            VStack(alignment: .leading, spacing: 0) {
+                Text("連擊")
+                    .font(.system(size: 9, weight: .heavy, design: .rounded))
+                    .tracking(1.4)
+                    .foregroundStyle(BBTheme.textSecondary)
+
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text("\(game.combo)")
+                        .font(.system(size: 22, weight: .black, design: .rounded))
+                        .foregroundStyle(isActive ? BBTheme.textPrimary : BBTheme.textSecondary.opacity(0.75))
+                        .contentTransition(.numericText())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+
+                    Text("×\(game.multiplier)")
+                        .font(.system(size: 12, weight: .heavy, design: .rounded))
+                        .foregroundStyle(isActive ? tint : BBTheme.textSecondary.opacity(0.7))
+                }
+                .animation(.snappy(duration: 0.25), value: game.multiplier)
+            }
+        }
+        .padding(.leading, 8)
+        .padding(.trailing, 13)
+        .padding(.vertical, 6)
+        .background(BBTheme.ink.opacity(0.8), in: Capsule())
+        .overlay(
+            Capsule()
+                .strokeBorder(tint.opacity(isActive ? 0.6 : 0.15), lineWidth: 1.2)
+        )
+        .shadow(color: tint.opacity(isActive ? 0.28 : 0), radius: 12, y: 5)
+        .scaleEffect(scale)
+        .onChange(of: game.combo) { oldValue, newValue in
+            guard oldValue != newValue else { return }
+            pulse(increased: newValue > oldValue)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("連擊 \(game.combo)，倍率 \(game.multiplier) 倍")
+    }
+
+    private func pulse(increased: Bool) {
+        pulseToken += 1
+        let token = pulseToken
+
+        withAnimation(.spring(response: 0.18, dampingFraction: 0.5)) {
+            scale = increased ? 1.16 : 0.9
+        }
+
+        Task {
+            try? await Task.sleep(nanoseconds: 160_000_000)
+            guard token == pulseToken else { return }
+            withAnimation(.spring(response: 0.36, dampingFraction: 0.56)) {
+                scale = 1
             }
         }
     }

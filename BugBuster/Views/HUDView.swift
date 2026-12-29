@@ -80,7 +80,7 @@ struct HUDView: View {
     }
 
     private var multiplierCard: some View {
-        statCard(multiplierTitle, tint: multiplierTint) {
+        statCard("倍率", tint: multiplierTint) {
             Text("×\(game.multiplier)")
                 .font(.system(size: 26, weight: .black, design: .rounded))
                 .foregroundStyle(multiplierTint)
@@ -161,10 +161,6 @@ struct HUDView: View {
         default:
             return BBTheme.textSecondary
         }
-    }
-
-    private var multiplierTitle: String {
-        game.combo > 0 ? "倍率 · 連擊 \(game.combo)" : "倍率"
     }
 
     // MARK: - Animations

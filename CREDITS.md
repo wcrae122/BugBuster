@@ -11,7 +11,6 @@
 | `Resources/gameover.wav` | Kenney Interface Sounds — `question_001.ogg` | CC0 1.0 |
 | `Resources/Assets.xcassets/GardenScene.imageset/GardenScene.png` | "Cartoon nature scene"，OpenClipart（透過 FreeSVG.org，<https://freesvg.org/cartoon-nature-scene>）；裁切並放大 | CC0 1.0 |
 | `Resources/Assets.xcassets/GardenFriends.imageset/GardenFriends.png` | "Colourful Flowers Birds and Insects Design Elements Set"，OpenClipart（透過 FreeSVG.org，<https://freesvg.org/colourful-flowers-birds-and-insects-design-elements-set>）；放大 | CC0 1.0 |
-| `Resources/Assets.xcassets/CuteCaterpillar.imageset/CuteCaterpillar.png` | "Green Cartoon Caterpillar with Red Spots"，OpenClipart（透過 FreeSVG.org，<https://freesvg.org/green-cartoon-caterpillar-with-red-spots>）；裁切並放大 | CC0 1.0 |
 | `Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png` | 作者自製（程式繪製） | 本專案自有 |
 
 Kenney Interface Sounds 由 Kenney (www.kenney.nl) 製作，授權 CC0 1.0。
